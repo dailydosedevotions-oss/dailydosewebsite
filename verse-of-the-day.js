@@ -1,5 +1,5 @@
 (function () {
-  const DATA_URL = "/verses-of-the-day.json?v=8";
+  const DATA_URL = "/verses-of-the-day.json?v=9";
   const TRACK_URL = "/api/votd-interaction";
 
   function todayKeyIreland() {
