@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'daily-dose-pwa-v54-home-refinement';
+const CACHE_VERSION = 'daily-dose-pwa-v55-verse-deduplication';
 const CORE_CACHE = `${CACHE_VERSION}-core`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
