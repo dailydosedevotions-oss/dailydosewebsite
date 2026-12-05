@@ -123,6 +123,13 @@ export async function onRequest(context) {
   const url = new URL(context.request.url);
   const now = new Date();
 
+  // A collection launches with its first scheduled devotion, not when files are uploaded.
+  const jesusNameLaunch = Date.parse('2026-12-13T19:00:00Z');
+  const jesusNamePending = now.getTime() < jesusNameLaunch;
+  if (jesusNamePending && /^\/series\/in-jesus-name(?:\.html)?\/?$/.test(url.pathname)) {
+    return scheduledResponse('Daily Dose', 'Scheduled Series', 'This series is not available yet.', '/series.html', 'Back to Series');
+  }
+
   // Dated email-source files must not bypass the website's release window.
   // The mail worker reads its source from GitHub, not this public route.
   const jsonDate = url.pathname.match(/^\/devotions\/(\d{4}-\d{2}-\d{2})\.json\/?$/)?.[1];
@@ -182,6 +189,16 @@ export async function onRequest(context) {
     }
     response = new Response(html, {status: response.status, statusText: response.statusText, headers: response.headers});
     if (release) response.headers.set('cache-control', 'no-store, max-age=0');
+  }
+  // Remove unreleased collection promotion on the server, including for crawlers.
+  if (/^\/series(?:\.html)?\/?$/.test(url.pathname)) {
+    let html = await response.text();
+    if (jesusNamePending) {
+      html = html.replace(/<article\b[^>]*class=["'][^"']*\bseries-collection-card\b[^"']*["'][^>]*>[\s\S]*?<\/article>/gi,
+        card => /href=["']\/series\/in-jesus-name(?:\.html)?(?:["'?#/])/.test(card) ? '' : card);
+    }
+    response = new Response(html, {status: response.status, statusText: response.statusText, headers: response.headers});
+    response.headers.set('cache-control', 'no-store, max-age=0');
   }
   const isSignup = /^\/subscribe(?:\.html)?\/?$/.test(url.pathname);
   const shareVersion = isSignup ? 'signup-v1' : 'dd-v9';
